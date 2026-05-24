@@ -1,6 +1,6 @@
 ---
 name: hua-ai-connect-auto
-description: User-directed BNI Connect browser control for Hua-Ai chapter operations excluding PALMS. Use for BNI Connect login/session checks, One-to-One slips, TYFCB slips, provided referral slips, CEU slips, submitted-slip review, referral tracking, chapter reports, and formal visitor invitation/registration/attendance. The skill opens Chrome, drafts/fills forms, resolves member names against the local vault, and requires explicit confirmation before any submit/send/save that changes official BNI records.
+description: User-directed BNI Connect browser control for chapter operations excluding PALMS. Use for BNI Connect login/session checks, One-to-One slips, TYFCB slips, provided referral slips, CEU slips, submitted-slip review, referral tracking, chapter reports, and formal visitor invitation/registration/attendance. The skill opens Chrome, drafts/fills forms, resolves member names against the local vault, and requires explicit confirmation before any submit/send/save that changes official BNI records.
 metadata:
   openclaw:
     emoji: "🧾"
@@ -11,9 +11,9 @@ metadata:
       system: ["Google Chrome"]
 ---
 
-# Hua-Ai ConnectAuto
+# BNI ConnectAuto
 
-This repo is a focused extraction of the BNI Connect browser-control capability from BNI-Masta.
+This repo is a focused BNI Connect browser-control capability for member-operated data entry.
 It intentionally excludes PALMS entry, PALMS backfill, and PALMS visitor-credit automation.
 
 ## Core Rule
@@ -25,7 +25,7 @@ For every official record-changing action:
 3. Open/check BNI Connect session in Chrome.
 4. Fill the form draft, but do not submit.
 5. Return a compact summary and draft id.
-6. Submit only after Alex replies `confirm` / `確認`.
+6. Submit only after the user replies `confirm` / `確認`.
 
 `draft_ready` is not an official BNI result.
 
@@ -43,7 +43,7 @@ node control.mjs review-slips --type all --from 2026-05-01 --to today
 node control.mjs referrals --from 2026-05-01 --to today
 node control.mjs report --type traffic-lights --from 2026-01-01 --to today --export
 node control.mjs visitor-invite --first Thomas --last Liu --email thomas@example.com --date 2026-05-15 --message "Join our chapter meeting"
-node control.mjs visitor-add --name "劉政良 Thomas" --email thomas@example.com --invited-by "馬驊" --date 2026-05-08 --visitor-type first-time
+node control.mjs visitor-add --name "Thomas Liu" --email thomas@example.com --invited-by "Member Name" --date 2026-05-08 --visitor-type first-time
 node control.mjs visitor-attendance --name "劉政良 Thomas" --date 2026-05-08
 node control.mjs confirm latest
 node control.mjs cancel <draft_id>

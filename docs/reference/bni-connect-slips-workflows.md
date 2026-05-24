@@ -35,7 +35,7 @@ Flow:
 4. Return draft summary.
 5. Submit only after `confirm`.
 
-Dashboard wording matters: Alex submitting TYFCB to another member credits that member as the source/provider of Alex's received business.
+Dashboard wording matters: when a member submits TYFCB to another member, it credits that other member as the source/provider of the submitter's received business.
 
 ## Provided Referral
 

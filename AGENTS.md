@@ -1,6 +1,6 @@
-# Hua-Ai ConnectAuto Instructions
+# BNI ConnectAuto Instructions
 
-This repo is a focused extraction from BNI-Masta for BNI Connect browser control only.
+This repo is a focused BNI Connect browser-control tool for BNI members.
 
 ## Scope
 
@@ -31,5 +31,4 @@ Excluded:
 
 ## Source
 
-Seeded from the non-PALMS BNI Connect control scope in BNI-Masta.
-Do not modify the original BNI-Masta repo while working here.
+Keep this repo shareable for public use. Avoid personal paths, personal names, private chapter data, or BNI member PII in committed files.

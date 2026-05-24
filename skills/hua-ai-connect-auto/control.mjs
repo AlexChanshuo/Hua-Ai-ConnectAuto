@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// hua-ai-connect-auto — supervised BNI Connect browser assistant for Hua-Ai.
+// hua-ai-connect-auto — supervised BNI Connect browser assistant.
 //
 // This CLI is intentionally conservative: it can open/login, resolve names,
 // draft form data, fill likely BNI Connect fields, and create confirmation
@@ -11,8 +11,8 @@ import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 
 const DEFAULT_VAULT = join(process.cwd(), "vault");
-const DEFAULT_SECRETS = "/Users/alex/.openclaw/secrets/hua-ai-connectauto.env";
-const OPENCLAW_JSON = "/Users/alex/.openclaw/openclaw.json";
+const HOME_DIR = process.env.HOME || process.env.USERPROFILE || ".";
+const DEFAULT_SECRETS = join(HOME_DIR, ".openclaw/secrets/hua-ai-connectauto.env");
 const DEFAULT_LOGIN_URL = "https://www.bniconnectglobal.com/web/open/login";
 const DEFAULT_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const DEFAULT_AUTH_API = "https://api.bniconnectglobal.com/auth-api/authenticate";
@@ -36,8 +36,8 @@ function loadEnvFile(p = DEFAULT_SECRETS) {
 
 function expandHome(value) {
   return String(value || "")
-    .replace(/^\$HOME\b/, process.env.HOME || "/Users/alex")
-    .replace(/^~\b/, process.env.HOME || "/Users/alex");
+    .replace(/^\$HOME\b/, HOME_DIR)
+    .replace(/^~\b/, HOME_DIR);
 }
 
 loadEnvFile();
@@ -48,6 +48,8 @@ const AUTH_API = process.env.BNI_CONNECT_AUTH_API || DEFAULT_AUTH_API;
 const CONNECT_AUTHORIZATION = process.env.BNI_CONNECT_AUTHORIZATION || DEFAULT_CONNECT_AUTHORIZATION;
 const CONNECT_CLIENT_ID = process.env.BNI_CONNECT_CLIENT_ID || DEFAULT_CONNECT_CLIENT_ID;
 const DEFAULT_REFERRAL_PHONE = process.env.BNI_CONNECT_DEFAULT_REFERRAL_PHONE || "";
+const DEFAULT_CHAPTER = process.env.BNI_CONNECT_DEFAULT_CHAPTER || "your chapter";
+const CURRENT_MEMBER_NAME = process.env.BNI_CONNECT_MEMBER_NAME || "";
 const PROFILE_DIR = expandHome(process.env.BNI_CONNECT_PROFILE_DIR || "~/.openclaw/browser-profiles/bni-connect-chrome");
 const REMOTE_PORT = Number(process.env.BNI_CONNECT_REMOTE_DEBUGGING_PORT || 9224);
 const CHROME = process.env.BNI_CONNECT_CHROME_PATH || DEFAULT_CHROME;
@@ -434,7 +436,7 @@ function loadMembers() {
         name,
         file: p,
         index: fm.index === null || fm.index === undefined ? null : String(fm.index).padStart(3, "0"),
-        chapter: fm.chapter || "華AI分會",
+        chapter: fm.chapter || DEFAULT_CHAPTER,
         expertise: fm.expertise || "",
         status: fm.status || "",
         joined: fm.joined || fm.joined_at || fm.joined_date || null,
@@ -508,7 +510,7 @@ function resolveMember(query, opts = {}) {
       status: "external_member",
       query,
       chapter: opts.chapter,
-      telegram_summary: `「${query}」不在本地華AI名單；將以跨分會搜尋處理。分會/地區：${opts.chapter}`,
+      telegram_summary: `「${query}」不在本地會員名單；將以跨分會搜尋處理。分會/地區：${opts.chapter}`,
     };
   }
 
@@ -630,16 +632,11 @@ function omitSecrets(obj) {
 function getTelegramBotToken() {
   if (process.env.BNI_TELEGRAM_BOT_TOKEN) return process.env.BNI_TELEGRAM_BOT_TOKEN;
   if (process.env.TELEGRAM_BOT_TOKEN) return process.env.TELEGRAM_BOT_TOKEN;
-  try {
-    const cfg = JSON.parse(readFileSync(OPENCLAW_JSON, "utf8"));
-    return cfg.channels?.telegram?.accounts?.bnimasta?.botToken || null;
-  } catch {
-    return null;
-  }
+  return null;
 }
 
 function getTelegramChatId() {
-  return process.env.ALEX_TELEGRAM_ID || process.env.ALEX_TELEGRAM_CHAT_ID || "";
+  return process.env.BNI_TELEGRAM_CHAT_ID || process.env.TELEGRAM_CHAT_ID || "";
 }
 
 async function sendTelegramStatus(text) {
@@ -664,7 +661,7 @@ async function maybeNotifyTelegram(result, flags, cmd) {
   const wantsNotify = flags.telegram || flags["notify-telegram"];
   if (!wantsNotify) return result;
   const text = [
-    "Hua-Ai ConnectAuto status",
+    "BNI ConnectAuto status",
     result.telegram_summary || `${result.ok ? "OK" : "FAILED"} ${result.status || ""}`.trim(),
     result.draft_id ? `draft_id: ${result.draft_id}` : "",
     result.marker_path ? `marker: ${result.marker_path}` : "",
@@ -1771,7 +1768,7 @@ async function openAndFill(action, payload, opts = {}) {
     if (payload.initiated_by && String(payload.initiated_by).toLowerCase() !== "alex") {
       fills.push(["initiated_by", await page.selectComboboxOption(
         ["選擇邀請人", "invited by", "initiated", "who initiated"],
-        ["馬 驊 Alex Ma", "Alex Ma", "馬驊", payload.initiated_by].filter(Boolean),
+        [CURRENT_MEMBER_NAME, payload.initiated_by].filter(Boolean),
       )]);
     }
   } else if (action === "tyfcb") {
@@ -1926,7 +1923,7 @@ function summaryForDraft(draft) {
     return [
       "BNI Connect draft ready: One-to-One",
       `With: ${p.member?.name || p.query_member}`,
-      `Chapter: ${p.member?.chapter || p.chapter || "華AI分會"}`,
+      `Chapter: ${p.member?.chapter || p.chapter || DEFAULT_CHAPTER}`,
       `Date: ${p.date}`,
       `Location: ${p.location}`,
       `Topic: ${p.topic || p.topics}`,
@@ -1950,7 +1947,7 @@ function summaryForDraft(draft) {
     return [
       "BNI Connect draft ready: Provided Referral",
       `To member: ${p.member?.name || p.query_member}`,
-      `Chapter: ${p.member?.chapter || p.chapter || "華AI分會"}`,
+      `Chapter: ${p.member?.chapter || p.chapter || DEFAULT_CHAPTER}`,
       `Referral contact: ${p.referral_name}`,
       p.company ? `Company: ${p.company}` : null,
       p.phone ? `Phone: ${p.phone}` : null,
@@ -2557,7 +2554,7 @@ async function fromText(flags, positional = []) {
     if (!location) missing.push("地點");
     if (!topic) missing.push("主題");
     if (missing.length) return fieldsNeeded("一對一", missing, "一對一 --member Lynn --date yesterday --location Zoom --topic onboarding");
-    return await draftOneToOne({ ...flags, member, date, location, topic, "initiated-by": flags["initiated-by"] || "alex" });
+    return await draftOneToOne({ ...flags, member, date, location, topic, "initiated-by": flags["initiated-by"] || "self" });
   }
 
   if (/成交感謝|感謝單|成交單|TYFCB|closed business|thank you|感謝.*成交|補成交|登成交|送成交/i.test(text)) {
@@ -2615,7 +2612,7 @@ async function fromText(flags, positional = []) {
   }
 
   if (/邀請來賓|邀來賓|visitor invite|寄.*來賓/i.test(text)) return fieldsNeeded("邀請來賓", ["first", "last", "email"], "邀請來賓 --first Thomas --last Liu --email thomas@example.com --date 2026-05-15");
-  if (/新增來賓|會後新增來賓|補來賓|加入來賓|add visitor/i.test(text)) return fieldsNeeded("新增來賓", ["姓名", "email", "邀請人", "日期"], "新增來賓 --name '劉政良 Thomas' --email thomas@example.com --invited-by 馬驊 --date 2026-05-08");
+  if (/新增來賓|會後新增來賓|補來賓|加入來賓|add visitor/i.test(text)) return fieldsNeeded("新增來賓", ["姓名", "email", "邀請人", "日期"], "新增來賓 --name 'Thomas Liu' --email thomas@example.com --invited-by <member name> --date 2026-05-08");
   if (/來賓出席|來賓有來|visitor attendance/i.test(text)) return fieldsNeeded("來賓出席", ["姓名/email", "日期"], "來賓出席 --name '劉政良 Thomas' --date 2026-05-08");
   if (/報表|traffic lights|紅綠燈|個人參與報告|visitor report|副主席月報|VP Report|來賓名單|本週來賓|查來賓|匯出/i.test(text)) return guide({ topic: "報表" });
 

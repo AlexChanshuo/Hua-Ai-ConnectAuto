@@ -1,8 +1,8 @@
-# Hua-Ai ConnectAuto
+# BNI ConnectAuto
 
-Focused BNI Connect browser automation extracted from BNI-Masta.
+Focused BNI Connect browser automation for BNI members who want a supervised assistant to enter common BNI Connect records.
 
-This repo only keeps the BNI Connect capabilities we scoped:
+This repo keeps a deliberately narrow BNI Connect scope:
 
 - login/session check
 - member resolution from a local vault
@@ -33,11 +33,20 @@ vault/
   raw/bni_connect_actions/
 ```
 
+## Requirements
+
+- macOS with Google Chrome installed
+- Node.js 25 or newer
+- A BNI Connect login for the member using the tool
+- A local member roster in `vault/wiki/members/` for name resolution
+
 ## Setup
 
-Create a secrets file outside the repo:
+Clone the repo and create a secrets file outside the repo:
 
 ```bash
+git clone https://github.com/alexmachanshuo/Hua-Ai-ConnectAuto.git
+cd Hua-Ai-ConnectAuto
 mkdir -p ~/.openclaw/secrets
 $EDITOR ~/.openclaw/secrets/hua-ai-connectauto.env
 ```
@@ -56,8 +65,29 @@ BNI_CONNECT_LOGIN_URL=https://www.bniconnectglobal.com/web/open/login
 BNI_CONNECT_PROFILE_DIR=$HOME/.openclaw/browser-profiles/bni-connect-chrome
 BNI_CONNECT_REMOTE_DEBUGGING_PORT=9224
 BNI_CONNECT_DEFAULT_REFERRAL_PHONE=<fallback-phone>
-BNI_VAULT_DIR=/absolute/path/to/Hua-Ai-ConnectAuto/vault
+BNI_CONNECT_DEFAULT_CHAPTER=<your chapter name>
+BNI_CONNECT_MEMBER_NAME=<your BNI Connect display name>
+BNI_VAULT_DIR=$PWD/vault
 ```
+
+## Member Roster
+
+Create one Markdown file per member in `vault/wiki/members/`.
+Only keep the minimum data needed for matching:
+
+```markdown
+---
+name: Kevin Chen
+aliases:
+  - Kevin
+chapter: Your Chapter
+index: 001
+expertise: Web Design
+status: active
+---
+```
+
+Do not commit real member data to a public fork.
 
 ## Commands
 

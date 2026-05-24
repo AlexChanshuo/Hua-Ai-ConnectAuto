@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Focused BNI Connect browser-control automation for Hua-Ai, excluding PALMS.",
+  "description": "Focused BNI Connect browser-control automation for BNI members, excluding PALMS.",
   "scripts": {
     "guide": "node skills/hua-ai-connect-auto/control.mjs 指南",
     "session": "node skills/hua-ai-connect-auto/control.mjs session-check",
