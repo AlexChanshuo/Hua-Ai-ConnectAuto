@@ -45,7 +45,7 @@ vault/
 Clone the repo and create a secrets file outside the repo:
 
 ```bash
-git clone https://github.com/alexmachanshuo/Hua-Ai-ConnectAuto.git
+git clone https://github.com/AlexChanshuo/Hua-Ai-ConnectAuto.git
 cd Hua-Ai-ConnectAuto
 mkdir -p ~/.openclaw/secrets
 $EDITOR ~/.openclaw/secrets/hua-ai-connectauto.env
