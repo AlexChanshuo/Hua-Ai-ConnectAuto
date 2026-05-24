@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+.env
+*.log
+vault/raw/bni_connect_actions/**/*.json
+vault/raw/bni_connect_actions/**/*.png
+vault/wiki/members/*.md
+!vault/raw/bni_connect_actions/.gitkeep
+!vault/raw/bni_connect_actions/pending/.gitkeep
+!vault/wiki/members/.gitkeep
